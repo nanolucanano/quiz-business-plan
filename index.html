@@ -1,57 +1,78 @@
-
-import { useState, useEffect } from "react";
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Quiz Business Plan — Modulo Finanziario</title>
+  <script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+  <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: system-ui, -apple-system, sans-serif; background: #f5f5f3; color: #1a1a1a; min-height: 100vh; display: flex; align-items: flex-start; justify-content: center; padding: 2rem 1rem; }
+    #root { width: 100%; max-width: 640px; }
+    input { width: 100%; padding: 10px 14px; font-size: 15px; border: 1px solid #d1d0c9; border-radius: 8px; background: #fff; outline: none; font-family: inherit; }
+    input:focus { border-color: #4A6CF7; box-shadow: 0 0 0 3px rgba(74,108,247,0.15); }
+    button { font-family: inherit; font-size: 14px; padding: 10px 18px; border-radius: 8px; border: 1px solid #d1d0c9; background: #fff; cursor: pointer; transition: background 0.15s, transform 0.1s; }
+    button:hover { background: #f0f0ee; }
+    button:active { transform: scale(0.98); }
+  </style>
+</head>
+<body>
+<div id="root"></div>
+<script type="text/babel">
+const { useState, useEffect } = React;
 
 const questions = [
-  { id: 1, cat: "Stato Patrimoniale", q: "Quale delle seguenti voci è classificata tra le Attività Correnti dello Stato Patrimoniale?", opts: ["Immobili, impianti e macchinari", "Crediti verso clienti", "Avviamento", "Riserva legale"], ans: 1 },
-  { id: 2, cat: "Stato Patrimoniale", q: "Il Patrimonio Netto è dato da:", opts: ["Attivo totale + Passivo totale", "Attivo totale − Passivo totale", "Passivo corrente − Attivo corrente", "Ricavi − Costi"], ans: 1 },
-  { id: 3, cat: "Stato Patrimoniale", q: "Quale indice misura la capacità dell'azienda di far fronte agli impegni a breve con le attività correnti?", opts: ["ROE", "Current Ratio", "EBITDA margin", "Debt/Equity"], ans: 1 },
-  { id: 4, cat: "Stato Patrimoniale", q: "I debiti verso fornitori con scadenza entro 12 mesi rientrano nel:", opts: ["Passivo non corrente", "Patrimonio Netto", "Passivo corrente", "Attivo immobilizzato"], ans: 2 },
-  { id: 5, cat: "Stato Patrimoniale", q: "L'avviamento (goodwill) si trova tipicamente tra:", opts: ["Attivo corrente", "Passivo corrente", "Attivo non corrente (immobilizzazioni immateriali)", "Patrimonio Netto"], ans: 2 },
-  { id: 6, cat: "Stato Patrimoniale", q: "Se le attività correnti sono 500.000 € e le passività correnti 250.000 €, il Working Capital è:", opts: ["750.000 €", "250.000 €", "125.000 €", "500.000 €"], ans: 1 },
-  { id: 7, cat: "Conto Economico", q: "L'EBITDA corrisponde a:", opts: ["Utile prima delle imposte", "Utile operativo prima di ammortamenti e svalutazioni", "Utile netto", "Ricavi totali"], ans: 1 },
-  { id: 8, cat: "Conto Economico", q: "Il Margine di Contribuzione si calcola come:", opts: ["Ricavi − Costi fissi", "Ricavi − Costi variabili", "EBIT − Oneri finanziari", "Utile netto / Ricavi"], ans: 1 },
-  { id: 9, cat: "Conto Economico", q: "Gli ammortamenti sono classificati come:", opts: ["Costi variabili", "Uscite finanziarie", "Costi fissi non monetari", "Ricavi differiti"], ans: 2 },
-  { id: 10, cat: "Conto Economico", q: "L'EBIT si ottiene dall'EBITDA:", opts: ["Aggiungendo gli ammortamenti", "Sottraendo gli ammortamenti", "Aggiungendo le imposte", "Sottraendo i ricavi finanziari"], ans: 1 },
-  { id: 11, cat: "Conto Economico", q: "Il ROE (Return on Equity) si calcola come:", opts: ["EBIT / Totale attivo", "Utile netto / Patrimonio Netto", "Ricavi / Costi totali", "EBITDA / Debiti finanziari"], ans: 1 },
-  { id: 12, cat: "Conto Economico", q: "Se i ricavi sono 1.000.000 € e il costo del venduto è 600.000 €, il Gross Profit Margin è:", opts: ["60%", "40%", "160%", "6%"], ans: 1 },
-  { id: 13, cat: "Rendiconto Finanziario", q: "Il Rendiconto Finanziario si divide in tre aree. Quale NON è tra queste?", opts: ["Attività operativa", "Attività di investimento", "Attività patrimoniale", "Attività di finanziamento"], ans: 2 },
-  { id: 14, cat: "Rendiconto Finanziario", q: "Gli ammortamenti nel rendiconto finanziario (metodo indiretto) vengono:", opts: ["Sottratti dall'utile netto", "Aggiunti all'utile netto", "Ignorati", "Inseriti tra le attività di finanziamento"], ans: 1 },
-  { id: 15, cat: "Rendiconto Finanziario", q: "Un aumento dei crediti verso clienti comporta nel rendiconto finanziario:", opts: ["Un aumento del cash flow operativo", "Una riduzione del cash flow operativo", "Nessun effetto sul cash flow", "Un aumento del cash flow da finanziamento"], ans: 1 },
-  { id: 16, cat: "Rendiconto Finanziario", q: "L'acquisto di un macchinario compare nel rendiconto finanziario come:", opts: ["Flusso positivo da attività operativa", "Flusso negativo da attività di investimento", "Flusso positivo da attività di finanziamento", "Variazione del Patrimonio Netto"], ans: 1 },
-  { id: 17, cat: "Rendiconto Finanziario", q: "Un'azienda con utile netto positivo può avere un cash flow negativo a causa di:", opts: ["Eccessivi ammortamenti", "Forte aumento del capitale circolante netto", "Riduzione dei debiti verso fornitori", "Tutte le precedenti"], ans: 3 },
-  { id: 18, cat: "Rendiconto Finanziario", q: "Il Free Cash Flow (FCF) si calcola come:", opts: ["Cash flow operativo + Capex", "Cash flow operativo − Capex", "Utile netto − Dividendi", "EBITDA − Imposte"], ans: 1 },
-  { id: 19, cat: "Break-even Analysis", q: "Il Break-even Point (BEP) in unità si calcola come:", opts: ["Costi fissi / (Prezzo − Costo variabile unitario)", "Ricavi totali / Costi totali", "Costi variabili / Prezzo", "Utile netto / Quantità venduta"], ans: 0 },
-  { id: 20, cat: "Break-even Analysis", q: "Se i costi fissi sono 100.000 €, il prezzo di vendita 50 € e il costo variabile unitario 30 €, il BEP in unità è:", opts: ["2.000 unità", "5.000 unità", "3.333 unità", "1.000 unità"], ans: 1 },
-  { id: 21, cat: "Break-even Analysis", q: "Il Margine di Sicurezza indica:", opts: ["Quanto i ricavi superano i costi fissi", "Di quanto le vendite possono diminuire prima di raggiungere il pareggio", "La differenza tra prezzo e costo variabile", "Il rapporto tra costi fissi e variabili"], ans: 1 },
-  { id: 22, cat: "Break-even Analysis", q: "Aumentare il prezzo di vendita (a parità di costi) ha quale effetto sul BEP?", opts: ["Lo aumenta", "Lo riduce", "Non ha effetto", "Lo raddoppia"], ans: 1 },
-  { id: 23, cat: "Break-even Analysis", q: "Il BEP in valore (fatturato) si calcola come:", opts: ["Costi fissi × Prezzo", "Costi fissi / Margine di contribuzione %", "Quantità BEP × Costi variabili", "Ricavi / Costi fissi"], ans: 1 },
-  { id: 24, cat: "Break-even Analysis", q: "Se il margine di contribuzione unitario è 20 € e i costi fissi sono 80.000 €, il BEP è di:", opts: ["1.600 unità", "4.000 unità", "400 unità", "160.000 unità"], ans: 1 },
-  { id: 25, cat: "Excel", q: "Quale funzione Excel restituisce la rata di un mutuo a rate costanti?", opts: ["=VAN()", "=RATA()", "=TIR()", "=SE()"], ans: 1 },
-  { id: 26, cat: "Excel", q: "La funzione =SE(A1>100; \"Alto\"; \"Basso\") restituisce 'Alto' quando:", opts: ["A1 è uguale a 100", "A1 è maggiore di 100", "A1 è minore di 100", "A1 contiene testo"], ans: 1 },
-  { id: 27, cat: "Excel", q: "Per bloccare un riferimento di cella (riga e colonna) in una formula si usa:", opts: ["@ prima della cella", "$ prima di riga e colonna (es. $A$1)", "# prima della cella", "& prima della cella"], ans: 1 },
-  { id: 28, cat: "Excel", q: "La funzione =CERCA.VERT() serve per:", opts: ["Sommare un intervallo condizionale", "Cercare un valore in una tabella e restituire un dato correlato", "Calcolare la deviazione standard", "Creare un grafico automatico"], ans: 1 },
-  { id: 29, cat: "Excel", q: "La funzione =VAN() calcola:", opts: ["Il Tasso Interno di Rendimento", "Il Valore Attuale Netto di flussi di cassa futuri", "La varianza di un campione", "Il valore massimo di un intervallo"], ans: 1 },
-  { id: 30, cat: "Excel", q: "Per sommare solo i valori che soddisfano una condizione si usa:", opts: ["=SOMMA()", "=CONTA.SE()", "=SOMMA.SE()", "=MEDIA()"], ans: 2 },
+  { id:1, cat:"Stato Patrimoniale", q:"Quale delle seguenti voci è classificata tra le Attività Correnti dello Stato Patrimoniale?", opts:["Immobili, impianti e macchinari","Crediti verso clienti","Avviamento","Riserva legale"], ans:1 },
+  { id:2, cat:"Stato Patrimoniale", q:"Il Patrimonio Netto è dato da:", opts:["Attivo totale + Passivo totale","Attivo totale − Passivo totale","Passivo corrente − Attivo corrente","Ricavi − Costi"], ans:1 },
+  { id:3, cat:"Stato Patrimoniale", q:"Quale indice misura la capacità dell'azienda di far fronte agli impegni a breve con le attività correnti?", opts:["ROE","Current Ratio","EBITDA margin","Debt/Equity"], ans:1 },
+  { id:4, cat:"Stato Patrimoniale", q:"I debiti verso fornitori con scadenza entro 12 mesi rientrano nel:", opts:["Passivo non corrente","Patrimonio Netto","Passivo corrente","Attivo immobilizzato"], ans:2 },
+  { id:5, cat:"Stato Patrimoniale", q:"L'avviamento (goodwill) si trova tipicamente tra:", opts:["Attivo corrente","Passivo corrente","Attivo non corrente (immobilizzazioni immateriali)","Patrimonio Netto"], ans:2 },
+  { id:6, cat:"Stato Patrimoniale", q:"Se le attività correnti sono 500.000 € e le passività correnti 250.000 €, il Working Capital è:", opts:["750.000 €","250.000 €","125.000 €","500.000 €"], ans:1 },
+  { id:7, cat:"Conto Economico", q:"L'EBITDA corrisponde a:", opts:["Utile prima delle imposte","Utile operativo prima di ammortamenti e svalutazioni","Utile netto","Ricavi totali"], ans:1 },
+  { id:8, cat:"Conto Economico", q:"Il Margine di Contribuzione si calcola come:", opts:["Ricavi − Costi fissi","Ricavi − Costi variabili","EBIT − Oneri finanziari","Utile netto / Ricavi"], ans:1 },
+  { id:9, cat:"Conto Economico", q:"Gli ammortamenti sono classificati come:", opts:["Costi variabili","Uscite finanziarie","Costi fissi non monetari","Ricavi differiti"], ans:2 },
+  { id:10, cat:"Conto Economico", q:"L'EBIT si ottiene dall'EBITDA:", opts:["Aggiungendo gli ammortamenti","Sottraendo gli ammortamenti","Aggiungendo le imposte","Sottraendo i ricavi finanziari"], ans:1 },
+  { id:11, cat:"Conto Economico", q:"Il ROE (Return on Equity) si calcola come:", opts:["EBIT / Totale attivo","Utile netto / Patrimonio Netto","Ricavi / Costi totali","EBITDA / Debiti finanziari"], ans:1 },
+  { id:12, cat:"Conto Economico", q:"Se i ricavi sono 1.000.000 € e il costo del venduto è 600.000 €, il Gross Profit Margin è:", opts:["60%","40%","160%","6%"], ans:1 },
+  { id:13, cat:"Rendiconto Finanziario", q:"Il Rendiconto Finanziario si divide in tre aree. Quale NON è tra queste?", opts:["Attività operativa","Attività di investimento","Attività patrimoniale","Attività di finanziamento"], ans:2 },
+  { id:14, cat:"Rendiconto Finanziario", q:"Gli ammortamenti nel rendiconto finanziario (metodo indiretto) vengono:", opts:["Sottratti dall'utile netto","Aggiunti all'utile netto","Ignorati","Inseriti tra le attività di finanziamento"], ans:1 },
+  { id:15, cat:"Rendiconto Finanziario", q:"Un aumento dei crediti verso clienti comporta nel rendiconto finanziario:", opts:["Un aumento del cash flow operativo","Una riduzione del cash flow operativo","Nessun effetto sul cash flow","Un aumento del cash flow da finanziamento"], ans:1 },
+  { id:16, cat:"Rendiconto Finanziario", q:"L'acquisto di un macchinario compare nel rendiconto finanziario come:", opts:["Flusso positivo da attività operativa","Flusso negativo da attività di investimento","Flusso positivo da attività di finanziamento","Variazione del Patrimonio Netto"], ans:1 },
+  { id:17, cat:"Rendiconto Finanziario", q:"Un'azienda con utile netto positivo può avere un cash flow negativo a causa di:", opts:["Eccessivi ammortamenti","Forte aumento del capitale circolante netto","Riduzione dei debiti verso fornitori","Tutte le precedenti"], ans:3 },
+  { id:18, cat:"Rendiconto Finanziario", q:"Il Free Cash Flow (FCF) si calcola come:", opts:["Cash flow operativo + Capex","Cash flow operativo − Capex","Utile netto − Dividendi","EBITDA − Imposte"], ans:1 },
+  { id:19, cat:"Break-even Analysis", q:"Il Break-even Point (BEP) in unità si calcola come:", opts:["Costi fissi / (Prezzo − Costo variabile unitario)","Ricavi totali / Costi totali","Costi variabili / Prezzo","Utile netto / Quantità venduta"], ans:0 },
+  { id:20, cat:"Break-even Analysis", q:"Se i costi fissi sono 100.000 €, il prezzo di vendita 50 € e il costo variabile unitario 30 €, il BEP in unità è:", opts:["2.000 unità","5.000 unità","3.333 unità","1.000 unità"], ans:1 },
+  { id:21, cat:"Break-even Analysis", q:"Il Margine di Sicurezza indica:", opts:["Quanto i ricavi superano i costi fissi","Di quanto le vendite possono diminuire prima di raggiungere il pareggio","La differenza tra prezzo e costo variabile","Il rapporto tra costi fissi e variabili"], ans:1 },
+  { id:22, cat:"Break-even Analysis", q:"Aumentare il prezzo di vendita (a parità di costi) ha quale effetto sul BEP?", opts:["Lo aumenta","Lo riduce","Non ha effetto","Lo raddoppia"], ans:1 },
+  { id:23, cat:"Break-even Analysis", q:"Il BEP in valore (fatturato) si calcola come:", opts:["Costi fissi × Prezzo","Costi fissi / Margine di contribuzione %","Quantità BEP × Costi variabili","Ricavi / Costi fissi"], ans:1 },
+  { id:24, cat:"Break-even Analysis", q:"Se il margine di contribuzione unitario è 20 € e i costi fissi sono 80.000 €, il BEP è di:", opts:["1.600 unità","4.000 unità","400 unità","160.000 unità"], ans:1 },
+  { id:25, cat:"Excel", q:"Quale funzione Excel restituisce la rata di un mutuo a rate costanti?", opts:["=VAN()","=RATA()","=TIR()","=SE()"], ans:1 },
+  { id:26, cat:"Excel", q:"La funzione =SE(A1>100; \"Alto\"; \"Basso\") restituisce 'Alto' quando:", opts:["A1 è uguale a 100","A1 è maggiore di 100","A1 è minore di 100","A1 contiene testo"], ans:1 },
+  { id:27, cat:"Excel", q:"Per bloccare un riferimento di cella (riga e colonna) in una formula si usa:", opts:["@ prima della cella","$ prima di riga e colonna (es. $A$1)","# prima della cella","& prima della cella"], ans:1 },
+  { id:28, cat:"Excel", q:"La funzione =CERCA.VERT() serve per:", opts:["Sommare un intervallo condizionale","Cercare un valore in una tabella e restituire un dato correlato","Calcolare la deviazione standard","Creare un grafico automatico"], ans:1 },
+  { id:29, cat:"Excel", q:"La funzione =VAN() calcola:", opts:["Il Tasso Interno di Rendimento","Il Valore Attuale Netto di flussi di cassa futuri","La varianza di un campione","Il valore massimo di un intervallo"], ans:1 },
+  { id:30, cat:"Excel", q:"Per sommare solo i valori che soddisfano una condizione si usa:", opts:["=SOMMA()","=CONTA.SE()","=SOMMA.SE()","=MEDIA()"], ans:2 },
 ];
 
 const COLORS = {
-  "Stato Patrimoniale": "#4A6CF7",
-  "Conto Economico": "#0F6E56",
-  "Rendiconto Finanziario": "#993C1D",
-  "Break-even Analysis": "#854F0B",
-  "Excel": "#3C3489",
+  "Stato Patrimoniale":"#4A6CF7",
+  "Conto Economico":"#0F6E56",
+  "Rendiconto Finanziario":"#993C1D",
+  "Break-even Analysis":"#854F0B",
+  "Excel":"#3C3489"
 };
-
-const MEDALS = ["🥇", "🥈", "🥉"];
+const MEDALS = ["🥇","🥈","🥉"];
 
 function getMedal(score) {
-  const pct = (score / questions.length) * 100;
-  if (pct >= 90) return "🥇";
-  if (pct >= 70) return "🥈";
+  const p = (score / questions.length) * 100;
+  if (p >= 90) return "🥇";
+  if (p >= 70) return "🥈";
   return "🥉";
 }
 
-export default function Quiz() {
+function App() {
   const [screen, setScreen] = useState("start");
   const [current, setCurrent] = useState(0);
   const [selected, setSelected] = useState(null);
@@ -60,33 +81,31 @@ export default function Quiz() {
   const [name, setName] = useState("");
   const [leaderboard, setLeaderboard] = useState([]);
   const [loadingLB, setLoadingLB] = useState(false);
-  const [tab, setTab] = useState("quiz");
 
   const q = questions[current];
   const totalQ = questions.length;
   const score = answers.filter(a => a.correct).length;
+  const progress = (current / totalQ) * 100;
 
-  async function loadLeaderboard() {
+  // Leaderboard stored in localStorage (GitHub Pages version)
+  function loadLeaderboard() {
     setLoadingLB(true);
     try {
-      const keys = await window.storage.list("lb:", true);
-      const entries = [];
-      for (const k of (keys?.keys || [])) {
-        try {
-          const r = await window.storage.get(k, true);
-          if (r) entries.push(JSON.parse(r.value));
-        } catch {}
-      }
+      const raw = localStorage.getItem("quiz_lb");
+      const entries = raw ? JSON.parse(raw) : [];
       entries.sort((a, b) => b.score - a.score || a.time - b.time);
       setLeaderboard(entries);
     } catch {}
     setLoadingLB(false);
   }
 
-  async function saveScore(finalScore) {
-    const entry = { name, score: finalScore, total: totalQ, pct: Math.round((finalScore / totalQ) * 100), time: Date.now() };
-    const key = `lb:${name.trim().toLowerCase().replace(/\s+/g, "_")}_${Date.now()}`;
-    try { await window.storage.set(key, JSON.stringify(entry), true); } catch {}
+  function saveScore(finalScore) {
+    try {
+      const raw = localStorage.getItem("quiz_lb");
+      const entries = raw ? JSON.parse(raw) : [];
+      entries.push({ name, score: finalScore, total: totalQ, pct: Math.round((finalScore/totalQ)*100), time: Date.now() });
+      localStorage.setItem("quiz_lb", JSON.stringify(entries));
+    } catch {}
   }
 
   useEffect(() => { if (screen === "leaderboard") loadLeaderboard(); }, [screen]);
@@ -112,41 +131,41 @@ export default function Quiz() {
   }
 
   function restart() {
-    setCurrent(0); setSelected(null); setAnswers([]); setShowFeedback(false); setScreen("start"); setName(""); setTab("quiz");
+    setCurrent(0); setSelected(null); setAnswers([]); setShowFeedback(false); setScreen("start"); setName("");
   }
 
-  const progress = (current / totalQ) * 100;
-
   const catScores = Object.keys(COLORS).map(cat => {
-    const idxs = questions.map((q, i) => q.cat === cat ? i : -1).filter(i => i >= 0);
+    const idxs = questions.map((q,i) => q.cat === cat ? i : -1).filter(i => i >= 0);
     const correct = idxs.filter(i => answers[i]?.correct).length;
     return { cat, correct, total: idxs.length };
   });
 
+  const card = { background:"#fff", borderRadius:12, border:"1px solid #e5e4dc", padding:"1.25rem" };
+
   if (screen === "start") return (
-    <div style={{padding:"2rem 1.5rem", maxWidth:540, margin:"0 auto"}}>
+    <div style={{padding:"2rem 0"}}>
       <div style={{textAlign:"center", marginBottom:"1.5rem"}}>
         <div style={{fontSize:48}}>🏆</div>
-        <h1 style={{fontSize:22, fontWeight:500, margin:"8px 0 4px", color:"var(--color-text-primary)"}}>Quiz Business Plan</h1>
-        <p style={{color:"var(--color-text-secondary)", fontSize:14, margin:0}}>Modulo Finanziario — 30 domande</p>
+        <h1 style={{fontSize:22, fontWeight:600, margin:"8px 0 4px"}}>Quiz Business Plan</h1>
+        <p style={{color:"#666", fontSize:14}}>Modulo Finanziario — 30 domande</p>
       </div>
       <div style={{display:"grid", gridTemplateColumns:"1fr 1fr", gap:8, marginBottom:"1.5rem"}}>
         {Object.entries(COLORS).map(([cat, color]) => (
-          <div key={cat} style={{background:"var(--color-background-secondary)", borderRadius:10, padding:"10px 14px", borderLeft:`3px solid ${color}`}}>
-            <div style={{fontSize:13, fontWeight:500, color:"var(--color-text-primary)"}}>{cat}</div>
-            <div style={{fontSize:12, color:"var(--color-text-secondary)"}}>6 domande</div>
+          <div key={cat} style={{background:"#f5f5f3", borderRadius:10, padding:"10px 14px", borderLeft:`3px solid ${color}`}}>
+            <div style={{fontSize:13, fontWeight:500}}>{cat}</div>
+            <div style={{fontSize:12, color:"#888"}}>6 domande</div>
           </div>
         ))}
       </div>
       <div style={{marginBottom:"1rem"}}>
-        <label style={{fontSize:14, color:"var(--color-text-secondary)", display:"block", marginBottom:6}}>Il tuo nome</label>
-        <input value={name} onChange={e => setName(e.target.value)} placeholder="Es. Mario Rossi" onKeyDown={e => e.key === "Enter" && name.trim() && setScreen("quiz")} style={{width:"100%", boxSizing:"border-box"}} />
+        <label style={{fontSize:14, color:"#555", display:"block", marginBottom:6}}>Il tuo nome</label>
+        <input value={name} onChange={e => setName(e.target.value)} placeholder="Es. Mario Rossi" onKeyDown={e => e.key==="Enter" && name.trim() && setScreen("quiz")} />
       </div>
       <div style={{display:"flex", gap:8}}>
-        <button onClick={() => name.trim() && setScreen("quiz")} style={{flex:2, padding:"11px", fontSize:15, fontWeight:500, cursor: name.trim() ? "pointer" : "not-allowed", opacity: name.trim() ? 1 : 0.5}}>
-          Inizia il quiz ↗
+        <button onClick={() => name.trim() && setScreen("quiz")} style={{flex:2, padding:"12px", fontSize:15, fontWeight:600, background: name.trim()?"#1a1a1a":"#ccc", color:"#fff", border:"none", borderRadius:8, cursor: name.trim()?"pointer":"not-allowed"}}>
+          Inizia il quiz →
         </button>
-        <button onClick={() => setScreen("leaderboard")} style={{flex:1, padding:"11px", fontSize:14}}>
+        <button onClick={() => setScreen("leaderboard")} style={{flex:1, padding:"12px", fontSize:14}}>
           Classifica 🏅
         </button>
       </div>
@@ -154,113 +173,110 @@ export default function Quiz() {
   );
 
   if (screen === "quiz") return (
-    <div style={{padding:"1.5rem", maxWidth:620, margin:"0 auto"}}>
+    <div style={{padding:"1rem 0"}}>
       <div style={{display:"flex", justifyContent:"space-between", alignItems:"center", marginBottom:10}}>
-        <span style={{fontSize:13, color:"var(--color-text-secondary)"}}>Domanda {current + 1} / {totalQ}</span>
+        <span style={{fontSize:13, color:"#666"}}>Domanda {current+1} / {totalQ}</span>
         <span style={{fontSize:12, fontWeight:500, padding:"3px 10px", borderRadius:20, background:COLORS[q.cat]+"22", color:COLORS[q.cat]}}>{q.cat}</span>
       </div>
-      <div style={{height:4, background:"var(--color-background-secondary)", borderRadius:2, marginBottom:"1.25rem"}}>
+      <div style={{height:4, background:"#e5e4dc", borderRadius:2, marginBottom:"1.25rem"}}>
         <div style={{height:"100%", width:`${progress}%`, background:COLORS[q.cat], borderRadius:2, transition:"width 0.3s"}}/>
       </div>
-      <div style={{background:"var(--color-background-secondary)", borderRadius:12, padding:"1.25rem", marginBottom:"1rem"}}>
-        <p style={{margin:0, fontSize:16, fontWeight:500, lineHeight:1.5, color:"var(--color-text-primary)"}}>{q.q}</p>
+      <div style={{...card, marginBottom:"1rem"}}>
+        <p style={{margin:0, fontSize:16, fontWeight:500, lineHeight:1.5}}>{q.q}</p>
       </div>
       <div style={{display:"flex", flexDirection:"column", gap:8, marginBottom:"1.25rem"}}>
         {q.opts.map((opt, idx) => {
-          let bg = "var(--color-background-primary)";
-          let border = "0.5px solid var(--color-border-tertiary)";
-          let color = "var(--color-text-primary)";
+          let bg="#fff", border="1px solid #e5e4dc", color="#1a1a1a";
           if (showFeedback) {
-            if (idx === q.ans) { bg = "#EAF3DE"; border = "1.5px solid #639922"; color = "#3B6D11"; }
-            else if (idx === selected) { bg = "#FCEBEB"; border = "1.5px solid #E24B4A"; color = "#A32D2D"; }
-          } else if (selected === idx) {
-            bg = "var(--color-background-info)"; border = "1.5px solid var(--color-border-info)";
-          }
+            if (idx === q.ans) { bg="#EAF3DE"; border="2px solid #639922"; color="#3B6D11"; }
+            else if (idx === selected) { bg="#FCEBEB"; border="2px solid #E24B4A"; color="#A32D2D"; }
+          } else if (selected === idx) { bg="#EEF1FE"; border="2px solid #4A6CF7"; }
           return (
             <button key={idx} onClick={() => handleSelect(idx)}
-              style={{textAlign:"left", padding:"11px 14px", borderRadius:10, background:bg, border, color, fontSize:14, cursor: showFeedback ? "default" : "pointer", transition:"all 0.15s", fontWeight: showFeedback && idx === q.ans ? 500 : 400}}>
-              <span style={{fontWeight:500, marginRight:8}}>{["A","B","C","D"][idx]}.</span>{opt}
+              style={{textAlign:"left", padding:"12px 14px", borderRadius:10, background:bg, border, color, fontSize:14, cursor:showFeedback?"default":"pointer", fontWeight: showFeedback && idx===q.ans ? 600 : 400}}>
+              <span style={{fontWeight:600, marginRight:8}}>{["A","B","C","D"][idx]}.</span>{opt}
             </button>
           );
         })}
       </div>
       {showFeedback && (
-        <button onClick={handleNext} style={{width:"100%", padding:"11px", fontSize:15, fontWeight:500}}>
-          {current + 1 < totalQ ? "Prossima →" : "Vedi risultato 🏆"}
+        <button onClick={handleNext} style={{width:"100%", padding:"12px", fontSize:15, fontWeight:600, background:"#1a1a1a", color:"#fff", border:"none", borderRadius:8, cursor:"pointer"}}>
+          {current+1 < totalQ ? "Prossima →" : "Vedi risultato 🏆"}
         </button>
       )}
     </div>
   );
 
   if (screen === "result") {
-    const pct = Math.round((score / totalQ) * 100);
+    const pct = Math.round((score/totalQ)*100);
     const medal = getMedal(score);
     return (
-      <div style={{padding:"1.5rem", maxWidth:540, margin:"0 auto"}}>
+      <div style={{padding:"1rem 0"}}>
         <div style={{textAlign:"center", marginBottom:"1.25rem"}}>
           <div style={{fontSize:52}}>{medal}</div>
-          <h2 style={{fontSize:20, fontWeight:500, margin:"6px 0 2px"}}>{name}</h2>
-          <div style={{display:"inline-block", background:"var(--color-background-secondary)", borderRadius:12, padding:"10px 28px", margin:"8px 0"}}>
-            <div style={{fontSize:40, fontWeight:500, color:"var(--color-text-primary)"}}>{score}<span style={{fontSize:18, color:"var(--color-text-secondary)"}}>/{totalQ}</span></div>
-            <div style={{fontSize:13, color:"var(--color-text-secondary)"}}>{pct}% corretto</div>
+          <h2 style={{fontSize:20, fontWeight:600, margin:"6px 0 2px"}}>{name}</h2>
+          <div style={{display:"inline-block", background:"#f5f5f3", borderRadius:12, padding:"10px 28px", margin:"8px 0"}}>
+            <div style={{fontSize:40, fontWeight:600}}>{score}<span style={{fontSize:18, color:"#888"}}>/{totalQ}</span></div>
+            <div style={{fontSize:13, color:"#888"}}>{pct}% corretto</div>
           </div>
         </div>
         <div style={{display:"flex", flexDirection:"column", gap:8, marginBottom:"1.25rem"}}>
           {catScores.map(({cat, correct, total}) => (
             <div key={cat} style={{display:"flex", alignItems:"center", gap:10}}>
-              <span style={{fontSize:12, minWidth:170, color:"var(--color-text-secondary)"}}>{cat}</span>
-              <div style={{flex:1, height:7, background:"var(--color-background-secondary)", borderRadius:4}}>
+              <span style={{fontSize:12, minWidth:170, color:"#666"}}>{cat}</span>
+              <div style={{flex:1, height:7, background:"#e5e4dc", borderRadius:4}}>
                 <div style={{height:"100%", width:`${(correct/total)*100}%`, background:COLORS[cat], borderRadius:4}}/>
               </div>
-              <span style={{fontSize:12, fontWeight:500, minWidth:30, textAlign:"right", color:"var(--color-text-primary)"}}>{correct}/{total}</span>
+              <span style={{fontSize:12, fontWeight:600, minWidth:30, textAlign:"right"}}>{correct}/{total}</span>
             </div>
           ))}
         </div>
         <div style={{display:"flex", gap:8}}>
-          <button onClick={() => setScreen("leaderboard")} style={{flex:1, padding:"11px", fontSize:14, fontWeight:500}}>
-            Classifica 🏅
-          </button>
-          <button onClick={restart} style={{flex:1, padding:"11px", fontSize:14}}>
-            Rigioca ↗
-          </button>
+          <button onClick={() => setScreen("leaderboard")} style={{flex:1, padding:"11px", fontSize:14, fontWeight:600}}>Classifica 🏅</button>
+          <button onClick={restart} style={{flex:1, padding:"11px", fontSize:14}}>Rigioca →</button>
         </div>
       </div>
     );
   }
 
   if (screen === "leaderboard") return (
-    <div style={{padding:"1.5rem", maxWidth:540, margin:"0 auto"}}>
+    <div style={{padding:"1rem 0"}}>
       <div style={{display:"flex", alignItems:"center", justifyContent:"space-between", marginBottom:"1.25rem"}}>
-        <h2 style={{fontSize:18, fontWeight:500, margin:0}}>🏅 Classifica</h2>
+        <h2 style={{fontSize:18, fontWeight:600, margin:0}}>🏅 Classifica</h2>
         <div style={{display:"flex", gap:8}}>
           <button onClick={loadLeaderboard} style={{fontSize:12, padding:"6px 12px"}}>Aggiorna</button>
           <button onClick={() => setScreen("start")} style={{fontSize:12, padding:"6px 12px"}}>← Torna</button>
         </div>
       </div>
       {loadingLB ? (
-        <p style={{color:"var(--color-text-secondary)", textAlign:"center"}}>Caricamento...</p>
+        <p style={{color:"#888", textAlign:"center"}}>Caricamento...</p>
       ) : leaderboard.length === 0 ? (
-        <div style={{textAlign:"center", padding:"2rem", color:"var(--color-text-secondary)"}}>
+        <div style={{textAlign:"center", padding:"2rem", color:"#888"}}>
           <div style={{fontSize:36, marginBottom:8}}>📋</div>
-          <p style={{margin:0}}>Nessun risultato ancora.<br/>Sii il primo a completare il quiz!</p>
+          <p>Nessun risultato ancora.<br/>Sii il primo a completare il quiz!</p>
         </div>
       ) : (
         <div style={{display:"flex", flexDirection:"column", gap:8}}>
           {leaderboard.map((entry, i) => (
-            <div key={i} style={{display:"flex", alignItems:"center", gap:12, background:"var(--color-background-secondary)", borderRadius:10, padding:"12px 16px", border: entry.name === name ? "1.5px solid #4A6CF7" : "0.5px solid var(--color-border-tertiary)"}}>
-              <div style={{fontSize:22, minWidth:30, textAlign:"center"}}>{i < 3 ? MEDALS[i] : `${i+1}.`}</div>
+            <div key={i} style={{display:"flex", alignItems:"center", gap:12, background:"#f5f5f3", borderRadius:10, padding:"12px 16px", border: entry.name===name ? "2px solid #4A6CF7" : "1px solid #e5e4dc"}}>
+              <div style={{fontSize:22, minWidth:30, textAlign:"center"}}>{i<3 ? MEDALS[i] : `${i+1}.`}</div>
               <div style={{flex:1}}>
-                <div style={{fontWeight:500, fontSize:14, color:"var(--color-text-primary)"}}>{entry.name} {entry.name === name ? <span style={{fontSize:11, color:"#4A6CF7"}}>(tu)</span> : ""}</div>
-                <div style={{fontSize:12, color:"var(--color-text-secondary)"}}>{getMedal(entry.score)} {entry.pct}% corretto</div>
+                <div style={{fontWeight:600, fontSize:14}}>{entry.name} {entry.name===name && <span style={{fontSize:11, color:"#4A6CF7"}}>(tu)</span>}</div>
+                <div style={{fontSize:12, color:"#888"}}>{getMedal(entry.score)} {entry.pct}% corretto</div>
               </div>
               <div style={{textAlign:"right"}}>
-                <div style={{fontSize:18, fontWeight:500, color:"var(--color-text-primary)"}}>{entry.score}<span style={{fontSize:12, color:"var(--color-text-secondary)"}}>/{entry.total}</span></div>
+                <div style={{fontSize:18, fontWeight:600}}>{entry.score}<span style={{fontSize:12, color:"#888"}}>/{entry.total}</span></div>
               </div>
             </div>
           ))}
         </div>
       )}
-      <p style={{fontSize:11, color:"var(--color-text-secondary)", textAlign:"center", marginTop:"1rem"}}>La classifica è condivisa tra tutti i partecipanti</p>
+      <p style={{fontSize:11, color:"#aaa", textAlign:"center", marginTop:"1rem"}}>La classifica è salvata sul dispositivo</p>
     </div>
   );
 }
+
+ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+</script>
+</body>
+</html>
